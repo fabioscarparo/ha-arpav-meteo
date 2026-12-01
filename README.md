@@ -37,6 +37,8 @@ and JSON feeds with no API keys or accounts required.
   textual bulletins and an active weather alert binary sensor for automations.
 - **Weather radar**: live `image` entity showing the Veneto Radar Mosaic, Monte
   Grande (Teolo) radar or Concordia Sagittaria radar.
+  The mosaic is prepared to read on light and dark themes: grey borders,
+  the weakest precipitation class slightly lighter, the other ARPAV colors unchanged.
 - **Validated air quality**: distance-sorted stations for PM10, PM2.5 and Ozone
   with strict ARPAV validity filtering (`FLAG >= 9`), hourly and official daily
   averages, plus EU threshold exceedance binary sensors.

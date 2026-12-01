@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from homeassistant.components.image import ImageEntity
@@ -19,6 +20,7 @@ from .const import (
 from .coordinator import ArpaVenetoDataUpdateCoordinator
 from .entity import ArpaVenetoEntity
 from .models import RadarFrame
+from .radar_render import render_mosaic
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -83,11 +85,27 @@ class ArpaVenetoRadarImageEntity(ArpaVenetoEntity, ImageEntity):
         if frame is None:
             return self._cached_frame.image_bytes if self._cached_frame else None
 
+        if frame.source == CONF_RADAR_MOSAIC:
+            frame = await self._async_render_mosaic(frame)
+
         self._cached_frame = frame
         self._fetched_at = now
         self._attr_content_type = frame.content_type
         self._attr_image_last_updated = frame.observed_at
         return frame.image_bytes
+
+    async def _async_render_mosaic(self, frame: RadarFrame) -> RadarFrame:
+        """Return the mosaic readable on light and dark themes, or unchanged if that fails.
+
+        The local radars (Teolo, Concordia) are opaque JPEGs with their own map and are
+        served as ARPAV publishes them.
+        """
+        try:
+            rendered = await self.hass.async_add_executor_job(render_mosaic, frame.image_bytes)
+        except Exception as err:  # a rendering problem must not hide the radar
+            _LOGGER.warning("Unable to prepare the radar mosaic, serving it unchanged: %s", err)
+            return frame
+        return replace(frame, image_bytes=rendered, content_type="image/png")
 
     @property
     def extra_state_attributes(self) -> dict[str, str]:

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 DOMAIN = "arpa_veneto_meteo"
 
 # Built-in Lovelace card serving metadata
-CARD_VERSION = "1.1.4"
+CARD_VERSION = "1.1.5"
 CARD_FILENAME = "arpa-veneto-meteo-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILENAME}"
 
