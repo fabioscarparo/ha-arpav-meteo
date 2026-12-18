@@ -6,7 +6,7 @@
  * ha-badge, ha-alert, card features, ha-control-select, ha-form, ha-dialog).
  */
 
-const VERSION = "1.1.5";
+const VERSION = "1.1.6";
 const DOMAIN = "arpa_veneto_meteo";
 const CARD_TYPE = "arpa-veneto-meteo-card";
 const EDITOR_TYPE = "arpa-veneto-meteo-card-editor";
@@ -1966,6 +1966,16 @@ function buildCardStyles() {
       gap: var(--ha-space-4, 16px);
       font-size: var(--ha-font-size-m, 14px);
       line-height: var(--ha-line-height-normal, 1.6);
+    }
+
+    /* The content scrolls instead: without this, blocks with overflow: hidden (the alert) get squashed and clip their text */
+    .dialog-content > * {
+      flex-shrink: 0;
+    }
+
+    /* Long bulletin alerts wrap over several lines: keep the icon on the first line, like ha-alert */
+    .dialog-content > .alert {
+      align-items: flex-start;
     }
 
     .dialog-section-title {
