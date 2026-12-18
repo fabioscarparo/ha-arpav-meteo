@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/fabioscarparo/ha-arpav-meteo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fabioscarparo/ha-arpav-meteo?label=Release&color=5CC300"></a>
-  <a href="https://hacs.xyz/docs/faq/custom_repositories"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=ha-arpav-meteo&category=integration"><img alt="HACS Default" src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
   <a href="https://www.home-assistant.io/"><img alt="Home Assistant 2025.1+" src="https://img.shields.io/badge/Home_Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=fff"></a>
   <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-333"></a>
@@ -76,20 +76,17 @@ and JSON feeds with no API keys or accounts required.
 
 - Home Assistant **2025.1** or later (**2026.3** or later to show the
   integration's icon, which ships inside the integration)
-- [HACS](https://hacs.xyz/) (recommended)
+- [HACS](https://hacs.xyz/)
 
-### Install with HACS
+### Install with HACS (recommended)
 
-This integration is not in the default HACS store yet: add it as a custom
-repository.
+The integration is in HACS's default store, with no custom repository to add:
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=ha-arpav-meteo&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=ha-arpav-meteo&category=integration)
 
-1. Open **HACS**, then **⋮ -> Custom repositories**.
-2. Add `https://github.com/fabioscarparo/ha-arpav-meteo` with category
-   **Integration**.
-3. Search for **ARPA Veneto Meteo**, open it and select **Download**.
-4. Restart Home Assistant.
+1. Open the repository in HACS with the button above, or search HACS for
+   **ARPA Veneto Meteo**.
+2. Select **Download** and restart Home Assistant.
 
 ### Manual installation
 
