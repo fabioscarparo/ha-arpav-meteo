@@ -59,6 +59,7 @@ from .const import (
     CONF_NIGHT_PARTLY_THRESHOLD,
     CONF_NIGHT_PARTLY_THRESHOLD_DEFAULT,
     CONF_OZONE_STATION,
+    CONF_PM10_ALERT,
     CONF_PM10_STATION,
     CONF_PM25_STATION,
     CONF_POLLEN_STATION,
@@ -616,6 +617,10 @@ class ArpaVenetoOptionsFlowHandler(config_entries.OptionsFlow):
                                     mode=selector.SelectSelectorMode.DROPDOWN,
                                 )
                             ),
+                            vol.Optional(
+                                CONF_PM10_ALERT,
+                                default=bool(aq_opts.get(CONF_PM10_ALERT, False)),
+                            ): bool,
                         }
                     ),
                     {"collapsed": True},

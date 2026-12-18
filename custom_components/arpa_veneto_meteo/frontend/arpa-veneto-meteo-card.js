@@ -6,7 +6,7 @@
  * ha-badge, ha-alert, card features, ha-control-select, ha-form, ha-dialog).
  */
 
-const VERSION = "1.1.6";
+const VERSION = "1.2.0";
 const DOMAIN = "arpa_veneto_meteo";
 const CARD_TYPE = "arpa-veneto-meteo-card";
 const EDITOR_TYPE = "arpa-veneto-meteo-card-editor";
@@ -114,6 +114,30 @@ const POLLEN_LEVEL_COLORS = {
   high: "var(--error-color, #db4437)",
 };
 
+// ARPAV PM10 alert bulletin ("semaforo antismog"): level 0, 1, 2
+const PM10_ALERT_META = {
+  green: { level: 0, color: "var(--success-color, #43a047)", kind: "success" },
+  orange: { level: 1, color: "var(--orange-color, #ff9800)", kind: "warning" },
+  red: { level: 2, color: "var(--error-color, #db4437)", kind: "error" },
+};
+
+// "Area di Padova, domani torna verde": the bulletin area and how tomorrow compares with today
+function pm10AlertSummary(hass, stateObj) {
+  const attrs = stateObj?.attributes || {};
+  const today = stateObj?.state;
+  const parts = [];
+  if (attrs.area) parts.push(t(hass, "pm10_area").replace("{area}", attrs.area));
+  if (PM10_ALERT_META[attrs.tomorrow] && PM10_ALERT_META[today]) {
+    parts.push(
+      attrs.tomorrow === today
+        ? t(hass, "pm10_next_same").replace("{color}", t(hass, `pm10_color_${today}`))
+        : t(hass, `pm10_next_${attrs.tomorrow}`)
+    );
+  }
+  const text = parts.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 const AVALANCHE_LEVEL_META = {
   not_issued: { level: 0, color: "var(--disabled-text-color, #bdbdbd)" },
   "1_low": { level: 1, color: "var(--success-color, #43a047)" },
@@ -159,6 +183,7 @@ const WATCHED_KEYS = new Set([
   "sensor.pm25_daily",
   "sensor.pm25_hourly",
   "sensor.ozone",
+  "sensor.pm10_alert_level",
   "sensor.pollen_risk",
   "sensor.river_level",
   "sensor.river_discharge",
@@ -178,6 +203,8 @@ const STRINGS = {
     alert_weather: "Weather alert",
     alert_pm10: "PM10 limit exceeded",
     alert_ozone: "Ozone threshold exceeded",
+    alert_pm10_orange: "Orange smog alert",
+    alert_pm10_red: "Red smog alert",
     section_forecast: "Forecast",
     section_radar: "Weather radar",
     section_bulletin: "Weather bulletin",
@@ -208,6 +235,15 @@ const STRINGS = {
     aq_daily_max: "Daily max",
     aq_limit: "Limit",
     aq_threshold: "Threshold",
+    pm10_alert: "Smog alert",
+    pm10_area: "{area} area",
+    pm10_next_same: "stays {color} tomorrow",
+    pm10_next_green: "back to green tomorrow",
+    pm10_next_orange: "turns orange tomorrow",
+    pm10_next_red: "turns red tomorrow",
+    pm10_color_green: "green",
+    pm10_color_orange: "orange",
+    pm10_color_red: "red",
     pollen_details: "All species",
     pollen_absent: "Absent",
     pollen_low: "Low",
@@ -290,6 +326,8 @@ const STRINGS = {
     alert_weather: "Avviso meteo",
     alert_pm10: "Limite PM10 superato",
     alert_ozone: "Soglia Ozono superata",
+    alert_pm10_orange: "Semaforo antismog arancio",
+    alert_pm10_red: "Semaforo antismog rosso",
     section_forecast: "Previsioni",
     section_radar: "Radar meteo",
     section_bulletin: "Bollettino meteo",
@@ -320,6 +358,15 @@ const STRINGS = {
     aq_daily_max: "Max giorn.",
     aq_limit: "Limite",
     aq_threshold: "Soglia",
+    pm10_alert: "Semaforo antismog",
+    pm10_area: "Area di {area}",
+    pm10_next_same: "domani resta {color}",
+    pm10_next_green: "domani torna verde",
+    pm10_next_orange: "domani passa all'arancio",
+    pm10_next_red: "domani passa al rosso",
+    pm10_color_green: "verde",
+    pm10_color_orange: "arancio",
+    pm10_color_red: "rosso",
     pollen_details: "Tutte le specie",
     pollen_absent: "Assente",
     pollen_low: "Basso",
@@ -1793,6 +1840,10 @@ function buildCardStyles() {
       gap: 4px;
     }
 
+    .av-scale.levels-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
     .av-seg {
       position: relative;
       height: 4px;
@@ -2665,6 +2716,19 @@ class ArpaVenetoMeteoCard extends HTMLElement {
       });
     }
 
+    const pm10Level = ctx.map["sensor.pm10_alert_level"];
+    const pm10Meta = PM10_ALERT_META[pm10Level?.stateObj?.state];
+    if (pm10Meta && pm10Meta.level > 0) {
+      alerts.push({
+        kind: pm10Meta.kind,
+        icon: "mdi:traffic-light",
+        title: t(hass, `alert_pm10_${pm10Level.stateObj.state}`),
+        desc: pm10AlertSummary(hass, pm10Level.stateObj),
+        action: "more-info",
+        entityId: pm10Level.entityId,
+      });
+    }
+
     const o3Alert = ctx.map["binary_sensor.ozone_exceedance"];
     if (o3Alert?.stateObj?.state === "on") {
       const attrs = o3Alert.stateObj.attributes || {};
@@ -3096,14 +3160,16 @@ class ArpaVenetoMeteoCard extends HTMLElement {
       addAq("ozone", "O3", o3, sub);
     }
 
-    if (!tiles.length) return "";
+    const alertTile = this._renderPm10AlertTile(ctx);
+    if (!tiles.length && !alertTile) return "";
 
     return `
       <div class="block">
         <div class="block-head">
           <h2 class="block-title">${escapeHtml(t(hass, "section_air_quality"))}</h2>
         </div>
-        <div class="aq-grid">
+        ${alertTile}
+        ${tiles.length ? `<div class="aq-grid">
           ${tiles
             .map(
               (c) => `
@@ -3130,8 +3196,37 @@ class ArpaVenetoMeteoCard extends HTMLElement {
           `
             )
             .join("")}
-        </div>
+        </div>` : ""}
       </div>
+    `;
+  }
+
+  _renderPm10AlertTile(ctx) {
+    const hass = this._hass;
+    const entry = ctx.map["sensor.pm10_alert_level"];
+    const meta = PM10_ALERT_META[entry?.stateObj?.state];
+    if (!meta) return "";
+    const segs = [0, 1, 2]
+      .map(
+        (i) =>
+          `<span class="av-seg${i <= meta.level ? " filled" : ""}" style="--av-color: ${escapeHtml(meta.color)};"></span>`
+      )
+      .join("");
+    const sub = pm10AlertSummary(hass, entry.stateObj);
+    return `
+      <button
+        type="button"
+        class="av-tile"
+        data-action="more-info"
+        data-entity-id="${escapeHtml(entry.entityId)}"
+      >
+        <span class="av-head">
+          <span class="primary">${escapeHtml(t(hass, "pm10_alert"))}</span>
+          <span class="secondary">${escapeHtml(formatState(hass, entry.stateObj))}</span>
+        </span>
+        <span class="av-scale levels-3" aria-hidden="true">${segs}</span>
+        ${sub ? `<span class="secondary">${escapeHtml(sub)}</span>` : ""}
+      </button>
     `;
   }
 

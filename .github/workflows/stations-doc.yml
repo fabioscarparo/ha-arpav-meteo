@@ -1,0 +1,31 @@
+name: Station table
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Regenerate docs/STAZIONI.md
+        run: python scripts/generate_stations_doc.py
+      - name: Commit when stations or sensors changed
+        run: |
+          if git diff --quiet -- docs/STAZIONI.md; then
+            echo "Station table unchanged"
+            exit 0
+          fi
+          git config user.name "fabioscarparo"
+          git config user.email "fabio.scarparo@gmail.com"
+          git add docs/STAZIONI.md
+          git commit -m "docs: refresh the ARPAV station table"
+          git push

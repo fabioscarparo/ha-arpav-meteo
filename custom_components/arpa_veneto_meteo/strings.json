@@ -53,7 +53,11 @@
             "data": {
               "pm10_station": "PM10 station",
               "pm25_station": "PM2.5 station",
-              "ozone_station": "Ozone (O₃) station"
+              "ozone_station": "Ozone (O₃) station",
+              "pm10_alert": "Smog alert for your municipality"
+            },
+            "data_description": {
+              "pm10_alert": "Adds ARPAV's smog alert (semaforo antismog) for your municipality: green, orange or red, for today and the next few days. The bulletin runs from October to April and doesn't cover mountain municipalities."
             }
           },
           "hydrology": {
@@ -195,6 +199,14 @@
           "3_considerable": "3 - Considerable",
           "4_high": "4 - High",
           "5_very_high": "5 - Very high"
+        }
+      },
+      "pm10_alert_level": {
+        "name": "Smog alert",
+        "state": {
+          "green": "Green",
+          "orange": "Orange (level 1)",
+          "red": "Red (level 2)"
         }
       },
       "pollen_risk": {

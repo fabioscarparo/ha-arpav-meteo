@@ -42,6 +42,9 @@ and JSON feeds with no API keys or accounts required.
 - **Validated air quality**: distance-sorted stations for PM10, PM2.5 and Ozone
   with strict ARPAV validity filtering (`FLAG >= 9`), hourly and official daily
   averages, plus EU threshold exceedance binary sensors.
+- **Smog alert ("semaforo antismog")**: the green, orange or red light from
+  ARPAV's PM10 bulletin for your municipality, for today and the next few days
+  (October to April).
 - **Hydrology**: 120 distance-sorted river stations with water level, trend and
   discharge.
 - **Snow, avalanches and pollen**: Dolomiti and Prealpi AINEVA avalanche danger
@@ -103,7 +106,9 @@ Copy `custom_components/arpa_veneto_meteo/` into your Home Assistant
    forecast zone.
 3. Confirm the **Forecast zone** and pick your **Weather station**, sorted by
    distance from the chosen municipality (from the zone point if the
-   municipality has no coordinates).
+   municipality has no coordinates). The [station table](docs/STAZIONI.md)
+   (in Italian) shows which sensors each station has, so you know what you'll
+   get before you pick one.
 
 You can change the zone or weather station later from **Reconfigure** without
 deleting the entry, and you can add multiple instances for different locations.
@@ -121,7 +126,7 @@ Open **Settings -> Devices & services -> ARPA Veneto Meteo -> Configure**:
 | Snow and avalanche bulletin | `Auto` | Enabled automatically for mountain zones; adds Dolomiti and Prealpi danger sensors. |
 | Current condition inference | `Automatic` | Computes current sky condition from station sensors, METAR or forecast (supports custom thresholds). |
 | Archive night sky brightness | `Off` | Imports ~72h of ARPAV sky brightness readings daily at 11:15 as external Recorder statistics. |
-| Air quality (section) | Off | Distance-sorted PM10, PM2.5 and Ozone stations. |
+| Air quality (section) | Off | Distance-sorted PM10, PM2.5 and Ozone stations, plus the smog alert for your municipality. |
 | Hydrology (section) | Off | Distance-sorted river hydrometric station (level, trend and discharge). |
 | Allergenic pollen (section) | Off | Distance-sorted provincial pollen station. |
 | METAR (section) | Off | Distance-sorted aerodrome for cloud cover and missing pressure/visibility fallback. |
@@ -130,6 +135,10 @@ Open **Settings -> Devices & services -> ARPA Veneto Meteo -> Configure**:
 
 Only sensors supported by the selected station or enabled in options are
 created, keeping the device clean without permanently `unknown` entities.
+To see in advance which sensors a station has, check
+[docs/STAZIONI.md](docs/STAZIONI.md): it covers every ARPAV weather, river, air
+quality, pollen and sky brightness station, and a weekly workflow keeps it up
+to date.
 
 ### Weather
 
@@ -171,6 +180,7 @@ created, keeping the device clean without permanently `unknown` entities.
 | PM10 (hourly, daily mean) | `sensor`, `µg/m³` | Validated readings only (`FLAG >= 9`) |
 | PM2.5 (hourly, daily mean) | `sensor`, `µg/m³` | Validated readings only (`FLAG >= 9`) |
 | Ozone (O3) | `sensor`, `µg/m³` | Hourly validated reading with `daily_max` attribute |
+| Smog alert | `sensor` (enum) | `green`, `orange` or `red` for your municipality from ARPAV's PM10 bulletin, with the bulletin `area`, `tomorrow`'s level and the next days (`forecast`) in attributes. Unknown from May to September, and not created for mountain municipalities, which the bulletin doesn't cover |
 | River level | `sensor`, `m` | Includes `trend` (`=`, `+`, `-`) attribute |
 | River discharge | `sensor`, `m³/s` | Created when the hydrometric station reports discharge (`PORT`) |
 | Avalanche danger (Dolomiti, Prealpi) | `sensor` (enum) | AINEVA 1-5 scale (`not_issued` out of season), fresh snow and situation in attributes |
@@ -208,7 +218,7 @@ name: Padova                # optional: custom title
 color: blue                 # optional: HA color name or CSS color
 compact: false              # optional: compact spacing
 show_header: true           # station title, condition, current temp & 24h min/max
-show_alerts: true           # active weather alert, PM10 & Ozone limit banners
+show_alerts: true           # weather alert, smog alert and PM10 & Ozone limit banners
 show_metrics: true          # humidity, wind, rain, pressure, UV, visibility, snow
 show_forecast: true         # weather forecast strip
 forecast_type: both         # daily | twice_daily | both
@@ -216,7 +226,7 @@ forecast_days: 5            # 2..7
 show_radar: true            # live radar image with fullscreen modal
 radar_collapsed: false      # start with radar collapsed
 show_bulletin: true         # regional bulletin summary with full-text modal
-show_air_quality: true      # PM10, PM2.5 and Ozone cards
+show_air_quality: true      # smog alert, PM10, PM2.5 and Ozone cards
 show_pollen: true           # pollen risk pill, species chips and full table modal
 show_hydrology: true        # river water level, trend and discharge
 show_avalanche: true        # Dolomiti / Prealpi danger levels and details modal

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from .const import (
@@ -331,6 +331,26 @@ class RadarFrame:
     observed_at: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class Pm10AlertLevel:
+    """PM10 alert level (0 green, 1 orange, 2 red) of one bulletin day."""
+
+    day: date
+    level: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class Pm10Alert:
+    """ARPAV PM10 alert bulletin ("semaforo antismog") of one bulletin area."""
+
+    area: str
+    days: tuple[Pm10AlertLevel, ...]
+
+    def level_on(self, day: date) -> int | None:
+        """Return the level of ``day``, None when the bulletin does not cover it."""
+        return next((d.level for d in self.days if d.day == day), None)
+
+
 @dataclass(slots=True)
 class ArpaVenetoData:
     """Top-level immutable-like snapshot returned by ArpaVenetoDataUpdateCoordinator."""
@@ -351,4 +371,5 @@ class ArpaVenetoData:
     avalanche: AvalancheBulletin | None = None
     pollen: PollenReport | None = None
     metar: MetarObservation | None = None
+    pm10_alert: Pm10Alert | None = None
     last_update: str | None = None

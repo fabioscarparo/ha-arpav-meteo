@@ -21,6 +21,7 @@ from .const import (
     BRIGHTNESS_MAX_STATIONS,
     BRIGHTNESS_STATIONS_CACHE_TTL,
     BULLETIN_CACHE_TTL,
+    CONF_COMUNE_ID,
     CONF_DAY_CLEAR_THRESHOLD,
     CONF_DAY_CLEAR_THRESHOLD_DEFAULT,
     CONF_DAY_CONDITION,
@@ -45,6 +46,7 @@ from .const import (
     CONF_NIGHT_PARTLY_THRESHOLD,
     CONF_NIGHT_PARTLY_THRESHOLD_DEFAULT,
     CONF_OZONE_STATION,
+    CONF_PM10_ALERT,
     CONF_PM10_STATION,
     CONF_PM25_STATION,
     CONF_POLLEN_STATION,
@@ -65,6 +67,7 @@ from .const import (
     DOMAIN,
     FORECAST_CACHE_TTL,
     OPTION_NONE,
+    PM10_ALERT_CACHE_TTL,
     POLLEN_CACHE_TTL,
     SOURCE_AIR_QUALITY,
     SOURCE_FORECAST,
@@ -83,12 +86,14 @@ from .models import (
     HydroReading,
     MetarObservation,
     NightThresholds,
+    Pm10Alert,
     PollenReport,
     Provenance,
     SkyBrightnessReading,
     StationObservation,
     StationSummary24h,
 )
+from .pm10_areas import PM10_AREAS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -160,6 +165,12 @@ class ArpaVenetoDataUpdateCoordinator(DataUpdateCoordinator[ArpaVenetoData]):
         self.pm10_station_id = _opt_station_int(aq_opts, CONF_PM10_STATION)
         self.pm25_station_id = _opt_station_int(aq_opts, CONF_PM25_STATION)
         self.ozone_station_id = _opt_station_int(aq_opts, CONF_OZONE_STATION)
+        self.enable_pm10_alert: bool = bool(aq_opts.get(CONF_PM10_ALERT, False))
+        comune_id = data.get(CONF_COMUNE_ID)
+        self.comune_id: int | None = int(comune_id) if comune_id is not None else None
+        # PM10 bulletin area of the municipality: resolved once (None: mountain, not covered)
+        self.pm10_area: str | None = None
+        self.pm10_area_resolved = False
 
         hydro_opts = options.get(CONF_SECTION_HYDRO) or {}
         self.hydro_station_id = _opt_station_int(hydro_opts, CONF_HYDRO_STATION)
@@ -177,6 +188,7 @@ class ArpaVenetoDataUpdateCoordinator(DataUpdateCoordinator[ArpaVenetoData]):
         self._aq_cache: tuple[AirQualityData, datetime] | None = None
         self._avalanche_cache: tuple[AvalancheBulletin, datetime] | None = None
         self._pollen_cache: tuple[PollenReport | None, datetime] | None = None
+        self._pm10_alert_cache: tuple[Pm10Alert | None, datetime] | None = None
         self._brightness_stations_cache: tuple[list[GeoStation], datetime] | None = None
         self._metar_obs: MetarObservation | None = None
         self._metar_fetched_at: datetime | None = None
@@ -196,6 +208,7 @@ class ArpaVenetoDataUpdateCoordinator(DataUpdateCoordinator[ArpaVenetoData]):
         self._aq_cache = None
         self._avalanche_cache = None
         self._pollen_cache = None
+        self._pm10_alert_cache = None
         self._brightness_stations_cache = None
         self._metar_fetched_at = None
 
@@ -265,6 +278,11 @@ class ArpaVenetoDataUpdateCoordinator(DataUpdateCoordinator[ArpaVenetoData]):
             self._pollen_cache, POLLEN_CACHE_TTL, now
         ):
             tasks["pollen"] = self.api.async_get_pollen_report(self.pollen_station_code)
+
+        if self.enable_pm10_alert and not self._is_fresh(
+            self._pm10_alert_cache, PM10_ALERT_CACHE_TTL, now
+        ):
+            tasks["pm10_alert"] = self._async_fetch_pm10_alert()
 
         if self.metar_station and (
             self._metar_fetched_at is None
@@ -380,6 +398,20 @@ class ArpaVenetoDataUpdateCoordinator(DataUpdateCoordinator[ArpaVenetoData]):
             else:
                 pollen = self._pollen_cache[0] if self._pollen_cache else None
 
+        # PM10 alert bulletin, the "semaforo antismog" (cached 1h)
+        pm10_alert: Pm10Alert | None = None
+        if self.enable_pm10_alert:
+            if "pm10_alert" in results:
+                a_res = results["pm10_alert"]
+                if isinstance(a_res, BaseException):
+                    _LOGGER.warning("Unable to fetch the PM10 alert bulletin: %s", a_res)
+                    pm10_alert = self._pm10_alert_cache[0] if self._pm10_alert_cache else None
+                else:
+                    pm10_alert = a_res
+                    self._pm10_alert_cache = (pm10_alert, now)
+            else:
+                pm10_alert = self._pm10_alert_cache[0] if self._pm10_alert_cache else None
+
         # METAR observation (self-throttled >= 10m)
         if "metar" in results:
             self._metar_fetched_at = now
@@ -472,8 +504,26 @@ class ArpaVenetoDataUpdateCoordinator(DataUpdateCoordinator[ArpaVenetoData]):
             avalanche=avalanche,
             pollen=pollen,
             metar=active_metar,
+            pm10_alert=pm10_alert,
             last_update=now.isoformat(),
         )
+
+    async def _async_fetch_pm10_alert(self) -> Pm10Alert | None:
+        """Resolve the municipality's PM10 bulletin area once, then read its levels."""
+        if not self.pm10_area_resolved:
+            _names, _zones, id_to_istat = await self.api.async_get_comuni()
+            istat = id_to_istat.get(self.comune_id) if self.comune_id is not None else None
+            self.pm10_area = PM10_AREAS.get(istat) if istat is not None else None
+            self.pm10_area_resolved = True
+            if self.pm10_area is None:
+                _LOGGER.info(
+                    "The ARPAV PM10 alert bulletin does not cover municipality %s (ISTAT %s)",
+                    self.comune_id,
+                    istat,
+                )
+        if self.pm10_area is None:
+            return None
+        return await self.api.async_get_pm10_alert(self.pm10_area)
 
     def _thresholds(self) -> tuple[DayThresholds, NightThresholds]:
         """Return configured or default condition thresholds."""

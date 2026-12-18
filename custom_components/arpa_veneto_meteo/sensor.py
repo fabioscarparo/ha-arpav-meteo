@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant import const as ha_const
@@ -36,9 +37,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     AVALANCHE_LEVEL_OPTIONS,
+    PM10_ALERT_LEVEL_OPTIONS,
     POLLEN_LEVEL_OPTIONS,
+    ROME_TZ,
     SOURCE_AVALANCHE,
     SOURCE_BULLETIN,
+    SOURCE_PM10_ALERT,
     SOURCE_POLLEN,
 )
 from .coordinator import ArpaVenetoDataUpdateCoordinator
@@ -168,6 +172,37 @@ def _avalanche_attrs(area_key: str) -> Callable[[ArpaVenetoData], dict[str, Any]
         }
 
     return _get
+
+
+def _pm10_alert_option(level: int | None) -> str | None:
+    """Map a PM10 alert level (0, 1, 2) to its enum option (green, orange, red)."""
+    return PM10_ALERT_LEVEL_OPTIONS[level] if level in (0, 1, 2) else None
+
+
+def _pm10_alert_value(data: ArpaVenetoData) -> str | None:
+    """Return today's PM10 alert level of the municipality (Rome time)."""
+    if data.pm10_alert is None:
+        return None
+    return _pm10_alert_option(data.pm10_alert.level_on(datetime.now(ROME_TZ).date()))
+
+
+def _pm10_alert_attrs(data: ArpaVenetoData) -> dict[str, Any]:
+    """Return the bulletin area, tomorrow's level and every bulletin day."""
+    alert = data.pm10_alert
+    if alert is None:
+        return {}
+    today = datetime.now(ROME_TZ).date()
+    return {
+        "source": SOURCE_PM10_ALERT,
+        "area": alert.area,
+        "level": alert.level_on(today),
+        "tomorrow": _pm10_alert_option(alert.level_on(today + timedelta(days=1))),
+        "forecast": [
+            {"date": d.day.isoformat(), "level": _pm10_alert_option(d.level)}
+            for d in alert.days
+            if d.day >= today
+        ],
+    }
 
 
 def _pollen_risk_attrs(data: ArpaVenetoData) -> dict[str, Any]:
@@ -605,6 +640,18 @@ SENSOR_DESCRIPTIONS: tuple[ArpaVenetoSensorDescription, ...] = (
         value_fn=_avalanche_value("PREALPI"),
         attrs_fn=_avalanche_attrs("PREALPI"),
         include_fn=lambda coord, _data: coord.enable_avalanche,
+    ),
+    # --- PM10 alert bulletin ("semaforo antismog") of the municipality ---
+    ArpaVenetoSensorDescription(
+        key="pm10_alert_level",
+        translation_key="pm10_alert_level",
+        device_class=SensorDeviceClass.ENUM,
+        options=PM10_ALERT_LEVEL_OPTIONS,
+        value_fn=_pm10_alert_value,
+        attrs_fn=_pm10_alert_attrs,
+        # Not for mountain municipalities: the bulletin does not cover them
+        include_fn=lambda coord, _data: coord.enable_pm10_alert
+        and not (coord.pm10_area_resolved and coord.pm10_area is None),
     ),
     # --- Pollen overall summary ---
     ArpaVenetoSensorDescription(

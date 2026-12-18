@@ -53,7 +53,11 @@
             "data": {
               "pm10_station": "Stazione PM10",
               "pm25_station": "Stazione PM2.5",
-              "ozone_station": "Stazione Ozono (O₃)"
+              "ozone_station": "Stazione Ozono (O₃)",
+              "pm10_alert": "Semaforo antismog del comune"
+            },
+            "data_description": {
+              "pm10_alert": "Aggiunge il semaforo antismog ARPAV del tuo comune, verde, arancio o rosso, per oggi e per i prossimi giorni. Il bollettino esce da ottobre ad aprile e non riguarda i comuni di montagna."
             }
           },
           "hydrology": {
@@ -195,6 +199,14 @@
           "3_considerable": "3 - Marcato",
           "4_high": "4 - Forte",
           "5_very_high": "5 - Molto forte"
+        }
+      },
+      "pm10_alert_level": {
+        "name": "Semaforo antismog",
+        "state": {
+          "green": "Verde",
+          "orange": "Arancio (livello 1)",
+          "red": "Rosso (livello 2)"
         }
       },
       "pollen_risk": {

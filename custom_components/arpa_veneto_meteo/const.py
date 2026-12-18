@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 DOMAIN = "arpa_veneto_meteo"
 
 # Built-in Lovelace card serving metadata
-CARD_VERSION = "1.1.6"
+CARD_VERSION = "1.2.0"
 CARD_FILENAME = "arpa-veneto-meteo-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILENAME}"
 
@@ -28,6 +28,7 @@ RADAR_MOSAIC_PNG_URL = f"{PORTAL_BASE}/meteo/radar/imgs_geo/mosaico_mbasemax_G.p
 AVALANCHE_XML_URL = f"{PORTAL_BASE}/meteo/bollettini_nv/it/xml/dolomiti_nevevalanghe.xml"
 POLLEN_INDEX_URL = f"{WWW_BASE}/risorse/data-meteo/pollini/pollini.json"
 POLLEN_DATA_BASE_URL = f"{WWW_BASE}/risorse/data-meteo/pollini"
+PM10_ALERT_CSV_URL = f"{WWW_BASE}/risorse/data-aria/PM10Bul/CSVBULPM10.csv"
 
 # ARPAV timestamps are always fixed solar time (UTC+1) all year round
 ARPAV_TZ = timezone(timedelta(hours=1))
@@ -48,6 +49,7 @@ BULLETIN_CACHE_TTL = timedelta(minutes=30)
 AIR_QUALITY_CACHE_TTL = timedelta(minutes=30)
 AVALANCHE_CACHE_TTL = timedelta(hours=3)
 POLLEN_CACHE_TTL = timedelta(hours=6)
+PM10_ALERT_CACHE_TTL = timedelta(hours=1)
 BRIGHTNESS_STATIONS_CACHE_TTL = timedelta(hours=12)
 RADAR_MIN_FETCH_INTERVAL = timedelta(minutes=5)
 
@@ -138,6 +140,7 @@ CONF_SECTION_AIR_QUALITY = "air_quality"
 CONF_PM10_STATION = "pm10_station"
 CONF_PM25_STATION = "pm25_station"
 CONF_OZONE_STATION = "ozone_station"
+CONF_PM10_ALERT = "pm10_alert"
 
 CONF_SECTION_HYDRO = "hydrology"
 CONF_HYDRO_STATION = "hydro_station"
@@ -154,6 +157,7 @@ SOURCE_AIR_QUALITY = "air_quality_station"
 SOURCE_BRIGHTNESS = "sky_brightness_station"
 SOURCE_HYDRO = "hydro_station"
 SOURCE_POLLEN = "pollen_station"
+SOURCE_PM10_ALERT = "pm10_alert_bulletin"
 SOURCE_AVALANCHE = "avalanche_bulletin"
 SOURCE_BULLETIN = "forecast_bulletin"
 SOURCE_FORECAST = "forecast"
@@ -267,6 +271,9 @@ POLLEN_RANK_TO_LEVEL: dict[int, str] = {
 }
 
 POLLEN_LEVEL_OPTIONS: list[str] = ["absent", "low", "moderate", "high"]
+
+# ARPAV PM10 alert bulletin ("semaforo antismog"): level 0, 1 or 2
+PM10_ALERT_LEVEL_OPTIONS: list[str] = ["green", "orange", "red"]
 
 # AINEVA 5-level avalanche danger scale
 AVALANCHE_LEVEL_MAP: dict[str, str] = {

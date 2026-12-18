@@ -16,18 +16,21 @@ Covers:
   - Direct Radar Mosaic PNG (`mosaico_mbasemax_G.png`)
 - Institutional resources (`https://www.arpa.veneto.it/risorse/...`):
   - Provincial allergen pollen stations & weekly/daily reports (`pollini.json`)
+  - PM10 alert levels per bulletin area, the "semaforo antismog" (`CSVBULPM10.csv`)
 """
 
 from __future__ import annotations
 
 import asyncio
 import base64
+import csv
 import html
+import io
 import json
 import logging
 import re
 import xml.etree.ElementTree as ET
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from math import asin, cos, log, radians, sin, sqrt
 from typing import Any
 
@@ -54,6 +57,7 @@ from .const import (
     FORECAST_CONDITION_SYMBOLS,
     MAX_REAL_ZONE_ID,
     MOUNTAIN_ZONE_IDS,
+    PM10_ALERT_CSV_URL,
     POLLEN_DATA_BASE_URL,
     POLLEN_INDEX_URL,
     POLLEN_RANK_TO_LEVEL,
@@ -72,6 +76,8 @@ from .models import (
     ForecastEntry,
     GeoStation,
     HydroReading,
+    Pm10Alert,
+    Pm10AlertLevel,
     PollenReport,
     PollenSpecies,
     Provenance,
@@ -805,6 +811,37 @@ def _parse_avalanche_danger(raw: str | None) -> str:
     return "not_issued"
 
 
+def parse_pm10_alert_csv(text: str) -> dict[str, Pm10Alert]:
+    """Parse ARPAV `CSVBULPM10.csv` into one Pm10Alert per bulletin area.
+
+    The header holds the bulletin days (``ven 18/12/2026``), then one row per area
+    (``Area Padova,1,0,0,0``) with level 0 (green), 1 (orange) or 2 (red) per day.
+    Areas are keyed without the ``Area `` prefix, as in PM10_AREAS.
+    """
+    rows = [row for row in csv.reader(io.StringIO(text)) if row and any(c.strip() for c in row)]
+    if not rows:
+        return {}
+    days: list[date | None] = []
+    for label in rows[0][1:]:
+        try:
+            days.append(datetime.strptime(label.strip().split()[-1], "%d/%m/%Y").date())
+        except (ValueError, IndexError):
+            days.append(None)
+    alerts: dict[str, Pm10Alert] = {}
+    for row in rows[1:]:
+        area = row[0].strip().removeprefix("Area ").strip()
+        if not area:
+            continue
+        levels = tuple(
+            Pm10AlertLevel(day=day, level=level if level in (0, 1, 2) else None)
+            for day, raw in zip(days, row[1:], strict=False)
+            if day is not None
+            for level in (_safe_int(raw.strip()),)
+        )
+        alerts[area] = Pm10Alert(area=area, days=levels)
+    return alerts
+
+
 def parse_pollen_index(
     payload: dict[str, Any],
     ref_lat: float | None = None,
@@ -1330,6 +1367,11 @@ class ArpaVenetoApiClient:
             strip_bom=True,
         )
         return parse_pollen_report(report_payload)
+
+    async def async_get_pm10_alert(self, area: str) -> Pm10Alert | None:
+        """Fetch the PM10 alert levels ("semaforo antismog") of one bulletin area."""
+        text = await self._get_text(PM10_ALERT_CSV_URL)
+        return parse_pm10_alert_csv(text).get(area)
 
     async def async_get_station_brightness(
         self,
