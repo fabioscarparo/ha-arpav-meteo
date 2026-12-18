@@ -106,9 +106,9 @@ Copy `custom_components/arpa_veneto_meteo/` into your Home Assistant
    forecast zone.
 3. Confirm the **Forecast zone** and pick your **Weather station**, sorted by
    distance from the chosen municipality (from the zone point if the
-   municipality has no coordinates). The [station table](docs/STAZIONI.md)
-   (in Italian) shows which sensors each station has, so you know what you'll
-   get before you pick one.
+   municipality has no coordinates). The [station table](docs/STATIONS.md)
+   shows which sensors each station has, so you know what you'll get before
+   you pick one.
 
 You can change the zone or weather station later from **Reconfigure** without
 deleting the entry, and you can add multiple instances for different locations.
@@ -136,7 +136,7 @@ Open **Settings -> Devices & services -> ARPA Veneto Meteo -> Configure**:
 Only sensors supported by the selected station or enabled in options are
 created, keeping the device clean without permanently `unknown` entities.
 To see in advance which sensors a station has, check
-[docs/STAZIONI.md](docs/STAZIONI.md): it covers every ARPAV weather, river, air
+[docs/STATIONS.md](docs/STATIONS.md): it covers every ARPAV weather, river, air
 quality, pollen and sky brightness station, and a weekly workflow keeps it up
 to date.
 

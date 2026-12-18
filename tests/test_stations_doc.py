@@ -1,4 +1,4 @@
-"""Tests for scripts/generate_stations_doc.py (the docs/STAZIONI.md generator)."""
+"""Tests for scripts/generate_stations_doc.py (the docs/STATIONS.md generator)."""
 
 from __future__ import annotations
 
@@ -55,9 +55,9 @@ class StationsDocTest(unittest.TestCase):
         labels = [label for label, _, _ in gen.WEATHER_COLUMNS]
         campodarsego = dict(zip(labels, self._row("Campodarsego")[2:], strict=True))
         agna = dict(zip(labels, self._row("agna")[2:], strict=True))
-        self.assertEqual(campodarsego["Press"], gen.YES)
-        self.assertEqual(agna["Press"], gen.NO)
-        self.assertEqual(agna["Neve"], gen.NO)
+        self.assertEqual(campodarsego["Press."], gen.YES)
+        self.assertEqual(agna["Press."], gen.NO)
+        self.assertEqual(agna["Snow"], gen.NO)
         self.assertEqual(self._row("agna")[1], "1\u00a0m")
 
     def test_provinces_sorted_and_names_safe(self) -> None:
@@ -69,12 +69,12 @@ class StationsDocTest(unittest.TestCase):
 
     def test_other_networks(self) -> None:
         """Air quality keeps only offered stations; pollen provinces are upper case."""
-        self.assertEqual(self._row("Aps1")[4:], [gen.YES, gen.NO, gen.YES])
+        self.assertEqual(self._row("Aps1")[3:], ["Industrial", gen.YES, gen.NO, gen.YES])
         self.assertNotIn("Unused", self.doc)
         self.assertEqual(self._row("Padova | PD")[1], "PD")
         self.assertEqual(self._row("Adige a Albaredo")[1:], ["Verona", gen.NO])
-        self.assertIn("(#qualità-dellaria) (1)", self.doc)
-        self.assertEqual(gen.anchor("Qualità dell'aria"), gen.AQ_ANCHOR)
+        self.assertIn("[Air quality](#air-quality) (1)", self.doc)
+        self.assertIn("[River gauges](#river-gauges) (1)", self.doc)
 
     def test_output_is_stable_and_uses_short_dashes(self) -> None:
         """Same input, same file; no timestamps and no long dashes."""

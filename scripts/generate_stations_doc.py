@@ -1,7 +1,7 @@
-"""Regenerate docs/STAZIONI.md: which sensors every ARPAV station has.
+"""Regenerate docs/STATIONS.md: which sensors every ARPAV station has.
 
-Not every ARPAV station measures everything, so some integration sensors stay
-unknown with the station a user picked. ARPAV ``meteo_meteogrammi`` returns,
+Not every ARPAV station measures everything, and the integration creates only
+the sensors of the chosen station. ARPAV ``meteo_meteogrammi`` returns,
 for one sensor code, every station whose sensor sent a recent value: one call
 per sensor gives the whole table. River discharge is only in each hydrometric
 station's own table, so those are read one by one.
@@ -23,25 +23,26 @@ from collections import defaultdict
 API = "https://api.arpa.veneto.it/REST/v1"
 POLLEN_INDEX = "https://www.arpa.veneto.it/risorse/data-meteo/pollini/pollini.json"
 USER_AGENT = "ha-arpav-meteo-stations-doc/1.0 (https://github.com/fabioscarparo/ha-arpav-meteo)"
-OUTPUT = pathlib.Path(__file__).resolve().parents[1] / "docs" / "STAZIONI.md"
+OUTPUT = pathlib.Path(__file__).resolve().parents[1] / "docs" / "STATIONS.md"
 
 # meteo_meteogrammi sensor codes; 18 (air temperature) is the list of stations
 # the integration offers during setup.
 STATION_LIST_CODE = 18
 WEATHER_COLUMNS: list[tuple[str, int, str]] = [
-    ("Temp", 18, "temperatura attuale, minima e massima delle ultime 24 ore"),
-    ("Umid", 19, "umidità e, insieme alla temperatura, punto di rugiada"),
-    ("Pioggia", 23, "pioggia degli ultimi 5 minuti, intensità, totali da 1 a 24 ore e di oggi"),
-    ("Vento", 12, "velocità e direzione del vento, massima e raffica delle ultime 24 ore"),
-    ("Press", 20, "pressione atmosferica (senza barometro si può prendere dal METAR)"),
-    ("Rad. sol.", 22, "radiazione solare e una stima dell'indice UV"),
-    ("Visib.", 20059, "visibilità (senza sensore si può prendere dal METAR)"),
-    ("Neve", 20002, "altezza della neve al suolo"),
-    ("Bagn. fogl.", 20004, "bagnatura fogliare"),
+    ("Temp", 18, "current temperature, 24-hour minimum and maximum"),
+    ("Humid.", 19, "humidity and, together with the temperature, dew point"),
+    ("Rain", 23, "rain in the last 5 minutes, intensity, totals from 1 to 24 hours and today's total"),
+    ("Wind", 12, "wind speed and direction, 24-hour maximum and gust"),
+    ("Press.", 20, "atmospheric pressure (without a barometer it can come from METAR)"),
+    ("Solar", 22, "solar radiation and an estimated UV index"),
+    ("Visib.", 20059, "visibility (without a sensor it can come from METAR)"),
+    ("Snow", 20002, "snow depth on the ground"),
+    ("Leaf wet.", 20004, "leaf wetness"),
 ]
-AQ_COLUMNS: list[tuple[str, str]] = [("PM10", "pm10=a"), ("PM2.5", "pm25=a"), ("Ozono", "o3=s")]
+AQ_COLUMNS: list[tuple[str, str]] = [("PM10", "pm10=a"), ("PM2.5", "pm25=a"), ("Ozone", "o3=s")]
+# ARPAV station classes, in Italian in the feed
+AQ_TYPES = {"fondo": "Background", "industriale": "Industrial", "traffico": "Traffic"}
 YES = "✅"
-AQ_ANCHOR = "qualità-dellaria"
 NO = "-"
 
 
@@ -146,6 +147,12 @@ def table(header: list[str], body: list[list[str]], centered_from: int) -> list[
     return lines
 
 
+def aq_type(value: object) -> str:
+    """Return the English name of an ARPAV air quality station class."""
+    text = cell(value)
+    return AQ_TYPES.get(text.casefold(), text)
+
+
 def by_name(item: dict, key: str) -> tuple[str, str]:
     """Sort key: station name, case and accents aside."""
     name = str(item.get(key) or "")
@@ -153,52 +160,52 @@ def by_name(item: dict, key: str) -> tuple[str, str]:
 
 
 def render(data: dict) -> str:
-    """Return the content of docs/STAZIONI.md."""
+    """Return the content of docs/STATIONS.md."""
     sensors = data["weather_sensors"]
     provinces: dict[str, list[dict]] = defaultdict(list)
     for station in data["weather"]:
-        provinces[title(station.get("provincia")) or "Altro"].append(station)
+        provinces[title(station.get("provincia")) or "Other"].append(station)
 
     aq_sets = [data["aq_pollutants"][query] for _, query in AQ_COLUMNS]
     aq = [s for s in data["aq"] if any(int(s["codseqst"]) in ids for ids in aq_sets)]
 
     out = [
-        "# Le stazioni ARPAV e i loro sensori",
+        "# ARPAV stations and their sensors",
         "",
-        "> Questa pagina si aggiorna da sola ogni settimana con i dati pubblici ARPAV,"
-        " tramite `scripts/generate_stations_doc.py`: non modificarla a mano.",
+        "> This page updates itself every week from ARPAV's public data, through"
+        " `scripts/generate_stations_doc.py`: don't edit it by hand.",
         "",
-        "Le stazioni ARPAV non hanno tutte gli stessi strumenti e l'integrazione crea"
-        " solo i sensori che la stazione scelta misura davvero. Se ti manca un sensore,"
-        " per esempio la pressione, quasi sempre è perché la stazione non ha quello"
-        " strumento. Con queste tabelle puoi controllarlo prima di scegliere la stazione.",
+        "ARPAV stations don't all have the same instruments, and the integration only"
+        " creates the sensors your station actually measures. If a sensor is missing,"
+        " pressure for example, it's almost always because the station doesn't have that"
+        " instrument. These tables let you check before you pick a station.",
         "",
-        "Le tabelle si basano sui dati arrivati all'ultimo aggiornamento: se in quel"
-        " momento un sensore era fermo, compare come assente finché non torna a trasmettere.",
+        "The tables reflect the data received at the last update: a sensor that was down"
+        " at that moment shows as missing until it starts reporting again.",
         "",
-        f"In tutto ci sono {len(data['weather'])} stazioni meteo, {len(data['hydro'])} idrometri,"
-        f" {len(aq)} stazioni per la qualità dell'aria, {len(data['pollen'])} per i pollini"
-        f" e {len(data['brightness'])} per la luminosità del cielo.",
+        f"In total there are {len(data['weather'])} weather stations, {len(data['hydro'])} river"
+        f" gauges, {len(aq)} air quality stations, {len(data['pollen'])} pollen stations and"
+        f" {len(data['brightness'])} sky brightness stations.",
         "",
-        "## Indice",
+        "## Contents",
         "",
-        "- Stazioni meteo: "
+        "- Weather stations: "
         + " · ".join(
             f"[{name}](#{anchor(name)}) ({len(provinces[name])})" for name in sorted(provinces)
         ),
-        f"- [Idrometri](#idrometri) ({len(data['hydro'])})",
-        f"- [Qualità dell'aria](#{AQ_ANCHOR}) ({len(aq)})",
-        f"- [Pollini](#pollini) ({len(data['pollen'])})",
-        f"- [Luminosità del cielo](#{anchor('Luminosità del cielo')}) ({len(data['brightness'])})",
+        f"- [River gauges](#{anchor('River gauges')}) ({len(data['hydro'])})",
+        f"- [Air quality](#{anchor('Air quality')}) ({len(aq)})",
+        f"- [Pollen](#{anchor('Pollen')}) ({len(data['pollen'])})",
+        f"- [Sky brightness](#{anchor('Sky brightness')}) ({len(data['brightness'])})",
         "",
-        "## Stazioni meteo",
+        "## Weather stations",
         "",
-        "Sono le stazioni tra cui scegli durante la configurazione. Ecco cosa indica"
-        " ogni colonna e quali sensori ottieni se la stazione ha quello strumento:",
+        "These are the stations you choose from during setup. Here is what each column"
+        " means and which sensors you get when the station has that instrument:",
         "",
     ]
     out += table(
-        ["Colonna", "Sensori che ottieni", "Stazioni"],
+        ["Column", "Sensors you get", "Stations"],
         [
             [label, text, str(len(sensors[code] & station_ids({"data": data["weather"]})))]
             for label, code, text in WEATHER_COLUMNS
@@ -207,13 +214,13 @@ def render(data: dict) -> str:
     )
     out += [
         "",
-        "Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino"
-        " della zona, quindi le hai con qualsiasi stazione.",
+        "Forecasts, precipitation probability and snow line come from the zone bulletin"
+        " instead, so you get them with any station.",
     ]
     for name in sorted(provinces):
         out += ["", f"### {name}", ""]
         out += table(
-            ["Stazione", "Quota", *(label for label, _, _ in WEATHER_COLUMNS)],
+            ["Station", "Altitude", *(label for label, _, _ in WEATHER_COLUMNS)],
             [
                 [
                     cell(s.get("nome_stazione")),
@@ -227,13 +234,14 @@ def render(data: dict) -> str:
 
     out += [
         "",
-        "## Idrometri",
+        "## River gauges",
         "",
-        "Tutti gli idrometri misurano il livello del fiume e la sua tendenza; la portata solo quelli segnati.",
+        "Every river gauge measures the water level and its trend; only the ones marked"
+        " also measure discharge.",
         "",
     ]
     out += table(
-        ["Stazione", "Provincia", "Portata"],
+        ["Station", "Province", "Discharge"],
         [
             [
                 cell(s.get("nome_stazione")),
@@ -245,15 +253,21 @@ def render(data: dict) -> str:
         centered_from=2,
     )
 
-    out += ["", "## Qualità dell'aria", "", "Le stazioni che puoi scegliere per PM10, PM2.5 e ozono: non tutte misurano i tre inquinanti.", ""]
+    out += [
+        "",
+        "## Air quality",
+        "",
+        "The stations you can choose for PM10, PM2.5 and ozone: not all of them measure all three.",
+        "",
+    ]
     out += table(
-        ["Stazione", "Comune", "Prov.", "Tipo", *(label for label, _ in AQ_COLUMNS)],
+        ["Station", "Municipality", "Prov.", "Type", *(label for label, _ in AQ_COLUMNS)],
         [
             [
                 cell(s.get("name")),
                 cell(s.get("comune")),
                 cell(s.get("prov")),
-                cell(s.get("class")),
+                aq_type(s.get("class")),
                 *(YES if int(s["codseqst"]) in ids else NO for ids in aq_sets),
             ]
             for s in sorted(aq, key=lambda s: by_name(s, "name"))
@@ -261,9 +275,9 @@ def render(data: dict) -> str:
         centered_from=4,
     )
 
-    out += ["", "## Pollini", "", "Le stazioni della rete ARPAV che contano i pollini allergenici nell'aria.", ""]
+    out += ["", "## Pollen", "", "The ARPAV network stations that count allergenic pollen in the air.", ""]
     out += table(
-        ["Stazione", "Prov.", "Sede"],
+        ["Station", "Prov.", "Address"],
         [
             [cell(s.get("nome_stazione")), cell(str(s.get("provincia") or "").upper()), cell(s.get("sede"))]
             for s in sorted(data["pollen"], key=lambda s: by_name(s, "nome_stazione"))
@@ -271,9 +285,16 @@ def render(data: dict) -> str:
         centered_from=3,
     )
 
-    out += ["", "## Luminosità del cielo", "", "Le stazioni che misurano quanto è luminoso il cielo di notte, usate dall'opzione che ne archivia i dati.", ""]
+    out += [
+        "",
+        "## Sky brightness",
+        "",
+        "The stations that measure how bright the night sky is, used by the option that"
+        " archives their readings.",
+        "",
+    ]
     out += table(
-        ["Stazione", "Provincia"],
+        ["Station", "Province"],
         [
             [cell(s.get("nome_stazione")), cell(title(s.get("provincia")))]
             for s in sorted(data["brightness"], key=lambda s: by_name(s, "nome_stazione"))
@@ -293,7 +314,7 @@ def check(data: dict) -> None:
 
 
 def main() -> None:
-    """Write docs/STAZIONI.md."""
+    """Write docs/STATIONS.md."""
     data = collect()
     check(data)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

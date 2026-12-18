@@ -1,42 +1,42 @@
-# Le stazioni ARPAV e i loro sensori
+# ARPAV stations and their sensors
 
-> Questa pagina si aggiorna da sola ogni settimana con i dati pubblici ARPAV, tramite `scripts/generate_stations_doc.py`: non modificarla a mano.
+> This page updates itself every week from ARPAV's public data, through `scripts/generate_stations_doc.py`: don't edit it by hand.
 
-Le stazioni ARPAV non hanno tutte gli stessi strumenti e l'integrazione crea solo i sensori che la stazione scelta misura davvero. Se ti manca un sensore, per esempio la pressione, quasi sempre è perché la stazione non ha quello strumento. Con queste tabelle puoi controllarlo prima di scegliere la stazione.
+ARPAV stations don't all have the same instruments, and the integration only creates the sensors your station actually measures. If a sensor is missing, pressure for example, it's almost always because the station doesn't have that instrument. These tables let you check before you pick a station.
 
-Le tabelle si basano sui dati arrivati all'ultimo aggiornamento: se in quel momento un sensore era fermo, compare come assente finché non torna a trasmettere.
+The tables reflect the data received at the last update: a sensor that was down at that moment shows as missing until it starts reporting again.
 
-In tutto ci sono 227 stazioni meteo, 118 idrometri, 42 stazioni per la qualità dell'aria, 8 per i pollini e 20 per la luminosità del cielo.
+In total there are 227 weather stations, 118 river gauges, 42 air quality stations, 8 pollen stations and 20 sky brightness stations.
 
-## Indice
+## Contents
 
-- Stazioni meteo: [Belluno](#belluno) (76) · [Padova](#padova) (21) · [Rovigo](#rovigo) (14) · [Treviso](#treviso) (23) · [Udine](#udine) (1) · [Venezia](#venezia) (17) · [Verona](#verona) (25) · [Vicenza](#vicenza) (50)
-- [Idrometri](#idrometri) (118)
-- [Qualità dell'aria](#qualità-dellaria) (42)
-- [Pollini](#pollini) (8)
-- [Luminosità del cielo](#luminosità-del-cielo) (20)
+- Weather stations: [Belluno](#belluno) (76) · [Padova](#padova) (21) · [Rovigo](#rovigo) (14) · [Treviso](#treviso) (23) · [Udine](#udine) (1) · [Venezia](#venezia) (17) · [Verona](#verona) (25) · [Vicenza](#vicenza) (50)
+- [River gauges](#river-gauges) (118)
+- [Air quality](#air-quality) (42)
+- [Pollen](#pollen) (8)
+- [Sky brightness](#sky-brightness) (20)
 
-## Stazioni meteo
+## Weather stations
 
-Sono le stazioni tra cui scegli durante la configurazione. Ecco cosa indica ogni colonna e quali sensori ottieni se la stazione ha quello strumento:
+These are the stations you choose from during setup. Here is what each column means and which sensors you get when the station has that instrument:
 
-| Colonna | Sensori che ottieni | Stazioni |
+| Column | Sensors you get | Stations |
 | :--- | :--- | :---: |
-| Temp | temperatura attuale, minima e massima delle ultime 24 ore | 227 |
-| Umid | umidità e, insieme alla temperatura, punto di rugiada | 176 |
-| Pioggia | pioggia degli ultimi 5 minuti, intensità, totali da 1 a 24 ore e di oggi | 185 |
-| Vento | velocità e direzione del vento, massima e raffica delle ultime 24 ore | 161 |
-| Press | pressione atmosferica (senza barometro si può prendere dal METAR) | 16 |
-| Rad. sol. | radiazione solare e una stima dell'indice UV | 131 |
-| Visib. | visibilità (senza sensore si può prendere dal METAR) | 12 |
-| Neve | altezza della neve al suolo | 43 |
-| Bagn. fogl. | bagnatura fogliare | 50 |
+| Temp | current temperature, 24-hour minimum and maximum | 227 |
+| Humid. | humidity and, together with the temperature, dew point | 176 |
+| Rain | rain in the last 5 minutes, intensity, totals from 1 to 24 hours and today's total | 185 |
+| Wind | wind speed and direction, 24-hour maximum and gust | 161 |
+| Press. | atmospheric pressure (without a barometer it can come from METAR) | 16 |
+| Solar | solar radiation and an estimated UV index | 131 |
+| Visib. | visibility (without a sensor it can come from METAR) | 12 |
+| Snow | snow depth on the ground | 43 |
+| Leaf wet. | leaf wetness | 50 |
 
-Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino della zona, quindi le hai con qualsiasi stazione.
+Forecasts, precipitation probability and snow line come from the zone bulletin instead, so you get them with any station.
 
 ### Belluno
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Agordo | 585 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | - |
 | Andraz - Cernadoi | 1520 m | ✅ | - | - | - | - | - | - | ✅ | - |
@@ -117,7 +117,7 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 
 ### Padova
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Agna | 1 m | ✅ | ✅ | ✅ | - | - | ✅ | - | - | ✅ |
 | Balduina (Sant'Urbano) | 7 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | ✅ |
@@ -143,7 +143,7 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 
 ### Rovigo
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Adria - Bellombra | -1 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | ✅ |
 | Bagnolo di Po - Pellizzare | 6 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | ✅ |
@@ -162,7 +162,7 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 
 ### Treviso
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Breda di Piave - Via Bovon | 17 m | ✅ | ✅ | ✅ | ✅ | - | - | - | - | ✅ |
 | Castelfranco Veneto | 49 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | ✅ |
@@ -190,13 +190,13 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 
 ### Udine
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Sappada | 1265 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | ✅ | - |
 
 ### Venezia
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Bibione | 0 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | ✅ |
 | Campagna Lupia - Valle Averto | 0 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | ✅ |
@@ -218,7 +218,7 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 
 ### Verona
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Arcole | 27 m | ✅ | ✅ | ✅ | ✅ | - | - | - | - | ✅ |
 | Bardolino - Calmasino | 160 m | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | - | - | ✅ |
@@ -248,7 +248,7 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 
 ### Vicenza
 
-| Stazione | Quota | Temp | Umid | Pioggia | Vento | Press | Rad. sol. | Visib. | Neve | Bagn. fogl. |
+| Station | Altitude | Temp | Humid. | Rain | Wind | Press. | Solar | Visib. | Snow | Leaf wet. |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Agno a Ponte Brogliano | 155 m | ✅ | - | ✅ | - | - | - | - | - | - |
 | Agno a Recoaro Terme | 471 m | ✅ | - | ✅ | - | - | - | - | - | - |
@@ -301,11 +301,11 @@ Previsioni, probabilità di pioggia e quota neve arrivano invece dal bollettino 
 | Valli del Pasubio | 602 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | - |
 | Vicenza - Sant'Agostino | 29 m | ✅ | ✅ | ✅ | ✅ | - | ✅ | - | - | - |
 
-## Idrometri
+## River gauges
 
-Tutti gli idrometri misurano il livello del fiume e la sua tendenza; la portata solo quelli segnati.
+Every river gauge measures the water level and its trend; only the ones marked also measure discharge.
 
-| Stazione | Provincia | Portata |
+| Station | Province | Discharge |
 | :--- | :--- | :---: |
 | A7P - Malcontenta | Venezia | ✅ |
 | Adige a Albaredo | Verona | - |
@@ -426,60 +426,60 @@ Tutti gli idrometri misurano il livello del fiume e la sua tendenza; la portata 
 | Tesina Padovano a Veggiano | Padova | - |
 | Turriga a Visome (Belluno) | Belluno | - |
 
-## Qualità dell'aria
+## Air quality
 
-Le stazioni che puoi scegliere per PM10, PM2.5 e ozono: non tutte misurano i tre inquinanti.
+The stations you can choose for PM10, PM2.5 and ozone: not all of them measure all three.
 
-| Stazione | Comune | Prov. | Tipo | PM10 | PM2.5 | Ozono |
+| Station | Municipality | Prov. | Type | PM10 | PM2.5 | Ozone |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| Adria | Adria | RO | Fondo | ✅ | - | ✅ |
-| Alta Padovana | Santa Giustina in Colle | PD | Fondo | ✅ | - | ✅ |
-| Aps1 | Padova | PD | Industriale | ✅ | ✅ | ✅ |
-| Aps2 | Padova | PD | Industriale | ✅ | ✅ | ✅ |
-| Area Feltrina | Feltre | BL | Fondo | ✅ | ✅ | ✅ |
-| Asiago Cima Ekar | Asiago | VI | Fondo | - | - | ✅ |
-| Badia Polesine | Badia Polesine | RO | Fondo | ✅ | - | ✅ |
-| Bassano del Grappa | Bassano del Grappa | VI | Fondo | ✅ | ✅ | ✅ |
-| BL - La Cerva | Belluno | BL | Traffico | ✅ | - | - |
-| BL - Parco Citta' di Bologna | Belluno | BL | Fondo | ✅ | ✅ | ✅ |
-| Boscochiesanuova | Boscochiesanuova | VR | Fondo | ✅ | - | ✅ |
-| Conegliano | Conegliano | TV | Fondo | ✅ | ✅ | ✅ |
-| Este | Este | PD | Industriale | ✅ | ✅ | ✅ |
-| Legnago | Legnago | VR | Fondo | ✅ | - | ✅ |
-| Mansue' | Mansue' | TV | Fondo | ✅ | ✅ | ✅ |
-| Monselice | Monselice | PD | Fondo | ✅ | ✅ | ✅ |
-| Parco Colli Euganei | Cinto Euganeo | PD | Fondo | ✅ | - | ✅ |
-| PD - Arcella | Padova | PD | Traffico | ✅ | - | - |
-| PD - Granze | Padova | PD | Industriale | ✅ | - | - |
-| PD - Mandria | Padova | PD | Fondo | ✅ | ✅ | ✅ |
-| Pederobba | Pederobba | TV | Fondo | ✅ | ✅ | - |
-| Pieve d'Alpago | Pieve d'Alpago | BL | Fondo | ✅ | - | ✅ |
-| Portogruaro | Venezia | VE | Fondo | - | ✅ | - |
-| RO - Borsea | Rovigo | RO | Fondo | ✅ | - | ✅ |
-| RO - Largo Martiri | Rovigo | RO | Traffico | ✅ | ✅ | ✅ |
-| S. Bonifacio | San Bonifacio | VR | Traffico | ✅ | - | ✅ |
-| S.Dona' di Piave | San Dona' di Piave | VE | Fondo | ✅ | ✅ | ✅ |
-| Schio | Schio | VI | Fondo | ✅ | ✅ | ✅ |
-| TV - S. Agnese | Treviso | TV | Traffico | ✅ | - | - |
-| TV - Via Lancieri | Treviso | TV | Fondo | ✅ | ✅ | ✅ |
-| VE - Malcontenta | Venezia | VE | Industriale | ✅ | ✅ | - |
-| VE - Parco Bissuola | Venezia | VE | Fondo | ✅ | - | ✅ |
-| VE - Punta Fusina | Venezia | VE | Industriale | ✅ | ✅ | - |
-| VE - Sacca Fisola | Venezia | VE | Fondo | ✅ | - | ✅ |
-| VE - Via Beccaria | Venezia | VE | Traffico | ✅ | - | ✅ |
-| VE - Via Tagliamento | Venezia | VE | Traffico | ✅ | - | - |
-| VE- Rio Novo | Venezia | VE | Traffico | ✅ | - | - |
-| VI - Ferrovieri | Vicenza | VI | Fondo | ✅ | ✅ | ✅ |
-| VI - Quartiere Italia | Vicenza | VI | Fondo | ✅ | ✅ | ✅ |
-| VI - S. Felice | Vicenza | VI | Traffico | ✅ | - | - |
-| VR- Borgo Milano | Verona | VR | Traffico | ✅ | - | - |
-| VR-Giarol Grande | Verona | VR | Fondo | ✅ | ✅ | ✅ |
+| Adria | Adria | RO | Background | ✅ | - | ✅ |
+| Alta Padovana | Santa Giustina in Colle | PD | Background | ✅ | - | ✅ |
+| Aps1 | Padova | PD | Industrial | ✅ | ✅ | ✅ |
+| Aps2 | Padova | PD | Industrial | ✅ | ✅ | ✅ |
+| Area Feltrina | Feltre | BL | Background | ✅ | ✅ | ✅ |
+| Asiago Cima Ekar | Asiago | VI | Background | - | - | ✅ |
+| Badia Polesine | Badia Polesine | RO | Background | ✅ | - | ✅ |
+| Bassano del Grappa | Bassano del Grappa | VI | Background | ✅ | ✅ | ✅ |
+| BL - La Cerva | Belluno | BL | Traffic | ✅ | - | - |
+| BL - Parco Citta' di Bologna | Belluno | BL | Background | ✅ | ✅ | ✅ |
+| Boscochiesanuova | Boscochiesanuova | VR | Background | ✅ | - | ✅ |
+| Conegliano | Conegliano | TV | Background | ✅ | ✅ | ✅ |
+| Este | Este | PD | Industrial | ✅ | ✅ | ✅ |
+| Legnago | Legnago | VR | Background | ✅ | - | ✅ |
+| Mansue' | Mansue' | TV | Background | ✅ | ✅ | ✅ |
+| Monselice | Monselice | PD | Background | ✅ | ✅ | ✅ |
+| Parco Colli Euganei | Cinto Euganeo | PD | Background | ✅ | - | ✅ |
+| PD - Arcella | Padova | PD | Traffic | ✅ | - | - |
+| PD - Granze | Padova | PD | Industrial | ✅ | - | - |
+| PD - Mandria | Padova | PD | Background | ✅ | ✅ | ✅ |
+| Pederobba | Pederobba | TV | Background | ✅ | ✅ | - |
+| Pieve d'Alpago | Pieve d'Alpago | BL | Background | ✅ | - | ✅ |
+| Portogruaro | Venezia | VE | Background | - | ✅ | - |
+| RO - Borsea | Rovigo | RO | Background | ✅ | - | ✅ |
+| RO - Largo Martiri | Rovigo | RO | Traffic | ✅ | ✅ | ✅ |
+| S. Bonifacio | San Bonifacio | VR | Traffic | ✅ | - | ✅ |
+| S.Dona' di Piave | San Dona' di Piave | VE | Background | ✅ | ✅ | ✅ |
+| Schio | Schio | VI | Background | ✅ | ✅ | ✅ |
+| TV - S. Agnese | Treviso | TV | Traffic | ✅ | - | - |
+| TV - Via Lancieri | Treviso | TV | Background | ✅ | ✅ | ✅ |
+| VE - Malcontenta | Venezia | VE | Industrial | ✅ | ✅ | - |
+| VE - Parco Bissuola | Venezia | VE | Background | ✅ | - | ✅ |
+| VE - Punta Fusina | Venezia | VE | Industrial | ✅ | ✅ | - |
+| VE - Sacca Fisola | Venezia | VE | Background | ✅ | - | ✅ |
+| VE - Via Beccaria | Venezia | VE | Traffic | ✅ | - | ✅ |
+| VE - Via Tagliamento | Venezia | VE | Traffic | ✅ | - | - |
+| VE- Rio Novo | Venezia | VE | Traffic | ✅ | - | - |
+| VI - Ferrovieri | Vicenza | VI | Background | ✅ | ✅ | ✅ |
+| VI - Quartiere Italia | Vicenza | VI | Background | ✅ | ✅ | ✅ |
+| VI - S. Felice | Vicenza | VI | Traffic | ✅ | - | - |
+| VR- Borgo Milano | Verona | VR | Traffic | ✅ | - | - |
+| VR-Giarol Grande | Verona | VR | Background | ✅ | ✅ | ✅ |
 
-## Pollini
+## Pollen
 
-Le stazioni della rete ARPAV che contano i pollini allergenici nell'aria.
+The ARPAV network stations that count allergenic pollen in the air.
 
-| Stazione | Prov. | Sede |
+| Station | Prov. | Address |
 | :--- | :--- | :--- |
 | Belluno | BL | Località Cusighe - Belluno |
 | Feltre (BL) | BL | Via Bagnols sur Cèze, 3 - Feltre |
@@ -490,11 +490,11 @@ Le stazioni della rete ARPAV che contano i pollini allergenici nell'aria.
 | Verona | VR | Strada le Grazie, 8 - Verona |
 | Vicenza | VI | Via Zamenhof, 353/355 - Vicenza |
 
-## Luminosità del cielo
+## Sky brightness
 
-Le stazioni che misurano quanto è luminoso il cielo di notte, usate dall'opzione che ne archivia i dati.
+The stations that measure how bright the night sky is, used by the option that archives their readings.
 
-| Stazione | Provincia |
+| Station | Province |
 | :--- | :--- |
 | Arcugnano | Vicenza |
 | Arson | Belluno |

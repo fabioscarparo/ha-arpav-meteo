@@ -16,16 +16,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Regenerate docs/STAZIONI.md
+      - name: Regenerate docs/STATIONS.md
         run: python scripts/generate_stations_doc.py
       - name: Commit when stations or sensors changed
         run: |
-          if git diff --quiet -- docs/STAZIONI.md; then
+          if git diff --quiet -- docs/STATIONS.md; then
             echo "Station table unchanged"
             exit 0
           fi
           git config user.name "fabioscarparo"
           git config user.email "fabio.scarparo@gmail.com"
-          git add docs/STAZIONI.md
+          git add docs/STATIONS.md
           git commit -m "docs: refresh the ARPAV station table"
           git push
