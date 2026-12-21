@@ -308,21 +308,21 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Station | Province | Discharge |
 | :--- | :--- | :---: |
 | A7P - Malcontenta | Venezia | ✅ |
-| Adige a Albaredo | Verona | - |
+| Adige a Albaredo | Verona | ✅ |
 | Adige a Badia Polesine | Rovigo | - |
 | Adige a Boara Pisani | Padova | ✅ |
 | Adige a Cavarzere | Venezia | - |
 | Adige a Legnago | Verona | - |
 | Adige a Pescantina | Verona | ✅ |
 | Adige a Verona | Verona | ✅ |
-| Agno a Ponte Brogliano | Vicenza | - |
+| Agno a Ponte Brogliano | Vicenza | ✅ |
 | Agno a Recoaro Terme | Vicenza | - |
 | Alpone a Monteforte | Verona | - |
 | Alpone a S.Bonifacio | Verona | - |
 | Ansiei a Ponte Malon | Belluno | - |
 | Ardo a Fisterre (Belluno) | Belluno | - |
 | Astico a Lugo di Vicenza | Vicenza | - |
-| Astico a Pedescala | Vicenza | - |
+| Astico a Pedescala | Vicenza | ✅ |
 | Avenale a Castelfranco Veneto | Treviso | - |
 | B2P - Zero | Venezia | ✅ |
 | Bacchiglione a Bovolenta | Padova | - |
@@ -331,7 +331,7 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Bacchiglione a Padova Voltabarozzo | Padova | - |
 | Bacchiglione a Ponte Marchese | Vicenza | - |
 | Bacchiglione a Ponte San Nicolo' | Padova | ✅ |
-| Bacchiglione a Vicenza | Vicenza | - |
+| Bacchiglione a Vicenza | Vicenza | ✅ |
 | Biois a Cencenighe | Belluno | - |
 | Biois a Vallada | Belluno | - |
 | Bisatto a Vo' Vecchio | Padova | - |
@@ -340,7 +340,7 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Boite a Socol (Cortina) | Belluno | ✅ |
 | Brendola a Sarego | Vicenza | - |
 | Brenta a Barzizza | Vicenza | ✅ |
-| Brenta a Enego | Vicenza | - |
+| Brenta a Enego | Vicenza | ✅ |
 | Brenta a Limena | Padova | - |
 | Brenta a Pontevigodarzere | Padova | - |
 | Brenta a Stra | Venezia | - |
@@ -356,7 +356,7 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Chiampo a Chiampo | Vicenza | ✅ |
 | Chiampo a S.Vito Veronese | Verona | - |
 | Colmeda a Pedavena | Belluno | ✅ |
-| Cordevole a Ponte Mas | Belluno | - |
+| Cordevole a Ponte Mas | Belluno | ✅ |
 | Cordevole a Sass Muss | Belluno | - |
 | Cordevole a Saviner | Belluno | ✅ |
 | Cordevole ad Agordo | Belluno | - |
@@ -364,7 +364,7 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Cordevole di Visdende a Cima Canale | Belluno | - |
 | D2P - Canale Morto | Venezia | ✅ |
 | Fiorentina a Sottorovei | Belluno | ✅ |
-| Frassine a Borgofrassine | Padova | - |
+| Frassine a Borgofrassine | Padova | ✅ |
 | Frassine a Brancaglia | Padova | - |
 | Fratta a S.Salvaro | Padova | ✅ |
 | Fratta a Valli Mocenighe | Padova | - |
@@ -404,7 +404,7 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Piave a Longarone | Belluno | - |
 | Piave a Nervesa della Battaglia | Treviso | - |
 | Piave a Ponte della Lasta | Belluno | ✅ |
-| Piave a Ponte di Piave | Treviso | - |
+| Piave a Ponte di Piave | Treviso | ✅ |
 | Piave a S.Dona' di Piave | Venezia | - |
 | Piave a Segusino | Treviso | ✅ |
 | Po a Cavanella Po | Rovigo | - |
@@ -415,11 +415,11 @@ Every river gauge measures the water level and its trend; only the ones marked a
 | Po a Porto Levante | Rovigo | - |
 | Poscola a Trissino | Vicenza | - |
 | Posina a Bazzoni (Posina) | Vicenza | ✅ |
-| Posina a Stancari | Vicenza | - |
+| Posina a Stancari | Vicenza | ✅ |
 | Retrone a Creazzo | Vicenza | - |
 | Retrone a Vicenza S.Agostino | Vicenza | - |
 | Sile a Santa Cristina | Treviso | - |
-| Sonna a Feltre | Belluno | - |
+| Sonna a Feltre | Belluno | ✅ |
 | Squaranto a Pigozzo | Verona | - |
 | Stizzon a Seren del Grappa | Belluno | - |
 | Tesina a Bolzano Vicentino | Vicenza | ✅ |
